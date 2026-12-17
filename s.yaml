@@ -1,0 +1,59 @@
+edition: 3.0.0
+name: fc3-java-http
+access: "default"
+
+vars:
+  region: "cn-shenzhen"
+  service:
+    name: "fc3-java-service"
+    description: "Java HTTP Function on FC 3.0"
+  function:
+    name: "java-http-function"
+    description: "Java HTTP Handler with MySQL"
+  customDomain:
+    name: "java-api"
+    protocol: HTTP
+    routeConfigs:
+      - path: /*
+
+services:
+  fc3-java-service:
+    component: devsapp/fc3
+    props:
+      region: ${vars.region}
+      service: ${vars.service}
+      function:
+        name: ${vars.function.name}
+        description: ${vars.function.description}
+        runtime: java11
+        codeUri: ./target/fx_http_3_0-1.0.0.jar
+        handler: com.example.fc3.HttpHandler::handleRequest
+        memorySize: 512
+        timeout: 30
+        diskSize: 128
+        instanceConcurrency: 20
+        instanceType: e1
+        environmentVariables:
+          MYSQL_URL: "jdbc:mysql://rm-xxx.mysql.rds.aliyuncs.com:3306/fc_demo?useSSL=false&characterEncoding=utf8&serverTimezone=Asia/Shanghai"
+          MYSQL_USERNAME: "your_username"
+          MYSQL_PASSWORD: "your_password"
+          TZ: "Asia/Shanghai"
+        layers: []
+      triggers:
+        - name: http
+          type: http
+          config:
+            authType: anonymous
+            methods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - PATCH
+              - HEAD
+              - OPTIONS
+            disableURLInternet: false
+      customDomains:
+        - domainName: ${vars.customDomain.name}
+          protocol: ${vars.customDomain.protocol}
+          routeConfigs: ${vars.customDomain.routeConfigs}
